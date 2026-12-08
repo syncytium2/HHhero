@@ -611,3 +611,11 @@ fixed and ghosted currents, Focus by default and the inset went live as one
 release, fast-forwarded from `open-in-spike`; `SHOW_1952` stays false. The two
 questions left open on the dev site (should Step turn off when leaving Spike for
 V clamp; should the g view get the fixed axis and ghosts) are still open.
+
+## American spelling, checked on the write (2026-12-08)
+
+The owner's rule is American English in everything new. A rule a session must
+remember is not a control, so the estate's hook is vendored here:
+`tools/spelling/american_on_write.py`, wired in `.claude/settings.json` before
+every Write, Edit and Bash call. It refuses only a write that adds a British
+spelling; existing text, data files and quoted words keep theirs.
