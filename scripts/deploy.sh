@@ -146,7 +146,12 @@ for u in "${URLS[@]}"; do
   fi
   while read -r ver commit date; do
     [[ -z "${ver:-}" ]] && continue
-    code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$u/v/$ver/")"
+    # a path new to this release can 404 at the edge for a minute, as the bundle can: poll it the same way (2026-12-08)
+    for i in $(seq 1 12); do
+      code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$u/v/$ver/")"
+      [[ "$code" == 200 ]] && break
+      echo "  try $i: $u/v/$ver/ answered $code, retrying"; sleep 15
+    done
     [[ "$code" == 200 ]] || fail "$u/v/$ver/ answered $code"
     echo "  $u/v/$ver/ serving the earlier version"
   done <<< "$EARLIER"
