@@ -124,7 +124,7 @@ function sweepWords(pr: Protocol, k: number): string {
  * The 1952 screen is under the owner's review: it opens at #1952, but nothing
  * links to it until this is true.
  */
-export const SHOW_1952 = false;
+export const SHOW_1952 = true;
 
 /** the stock action potential: the current axis always has room for it */
 const STOCK_SPIKE = iclamp(STOCK_MODEL, DEFAULT_I, DT, 5);

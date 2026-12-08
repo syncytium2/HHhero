@@ -98,6 +98,7 @@ export function Retro({ onExit }: { onExit: () => void }) {
     }
     plots = (
       <Plot
+        labelGap={15}
         height={plotH}
         ariaLabel={rig.q === "g" ? "conductance during the clamp steps" : "current during the clamp steps"}
         x={[0, rig.ms]}
@@ -119,13 +120,13 @@ export function Retro({ onExit }: { onExit: () => void }) {
     const sub = n === 1 ? 0 : Math.round((plotH - h) / (n - 1)) - 8;
     plots = (
       <>
-        <Plot height={h} ariaLabel="membrane potential after the shock" x={[0, rig.ms]} yInclude={signs === "1952" ? [0, 110] : [-75, 45]} noXTicks={n > 1} xLabel="ms" yLabel={vName} series={vS} zeroLine={signs === "1952"} />
+        <Plot labelGap={15} height={h} ariaLabel="membrane potential after the shock" x={[0, rig.ms]} yInclude={signs === "1952" ? [0, 110] : [-75, 45]} noXTicks={n > 1} xLabel="ms" yLabel={vName} series={vS} zeroLine={signs === "1952"} />
         {gs.length > 0 && (
-          <Plot height={sub} ariaLabel="conductances after the shock" x={[0, rig.ms]} yInclude={[0]} noXTicks={xs.length > 0} xLabel="ms" yLabel="g (m.mho/cm²)"
+          <Plot labelGap={15} height={sub} ariaLabel="conductances after the shock" x={[0, rig.ms]} yInclude={[0]} noXTicks={xs.length > 0} xLabel="ms" yLabel="g (m.mho/cm²)"
             series={shockRuns.flatMap(({ r }, j) => gs.map((g) => ({ x: r.t, y: r[g], color: g === "gNa" ? AMBER : GREEN, width: 1.5, label: j === 0 ? g : undefined, labelAt: "peak" as const })))} />
         )}
         {xs.length > 0 && (
-          <Plot height={sub} ariaLabel="gates after the shock" x={[0, rig.ms]} y={[-0.04, 1.04]} xLabel="ms" yLabel="gates"
+          <Plot labelGap={15} height={sub} ariaLabel="gates after the shock" x={[0, rig.ms]} y={[-0.04, 1.04]} xLabel="ms" yLabel="gates"
             series={shockRuns.flatMap(({ r }, j) => xs.map((g) => ({ x: r.t, y: r[g], color: g === "h" ? PALE : g === "m" ? AMBER : GREEN, width: 1.5, label: j === 0 ? g : undefined }) as Series))} />
         )}
       </>
@@ -241,7 +242,9 @@ export function Retro({ onExit }: { onExit: () => void }) {
           </div>
           <label className="r-field">
             <span>{stepsName}</span>
-            <input value={stepsText} onChange={(e) => setStepsText(e.target.value)} onBlur={applySteps} onKeyDown={(e) => e.key === "Enter" && applySteps()} spellCheck={false} />
+            {/* wraps, so the paper's twelve steps all show; Enter applies, as in a one-line field */}
+            <textarea rows={3} value={stepsText} onChange={(e) => setStepsText(e.target.value)} onBlur={applySteps}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applySteps(); } }} spellCheck={false} />
           </label>
           <Slider label="temperature" unit="°C" value={rig.celsius} min={0} max={30} step={0.1} stock={6.3} onChange={(v) => setRig({ ...rig, celsius: v })} />
           <Slider label="sweep length" unit="ms" value={rig.ms} min={2} max={40} step={1} stock={rig.ms} onChange={(v) => setRig({ ...rig, ms: v })} />

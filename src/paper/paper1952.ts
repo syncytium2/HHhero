@@ -8,7 +8,7 @@
  * and the figures, each with a guided walk and a challenge.
  *
  * Steps are kept as depolarizations (mV, positive depolarizes): the paper's own
- * words ("a depolarization of 25 mV"), and the same in either convention. Only
+ * words ("a depolarization of 26 mV"), and the same in either convention. Only
  * what is drawn and typed follows the convention toggle.
  */
 import { buildModel, stockParams, type Model } from "../core/model.ts";
@@ -73,7 +73,7 @@ export interface Rig {
   ms: number;
 }
 
-export const START_RIG: Rig = { kind: "clamp", steps: [25], celsius: 6.3, q: "i", na: true, k: true, ap: [], ms: 12 };
+export const START_RIG: Rig = { kind: "clamp", steps: [26], celsius: 6.3, q: "i", na: true, k: true, ap: [], ms: 12 };
 
 /** a step as it is shown and typed: the paper's V, or the modern Vm; a shock is its size either way */
 export function stepToText(kind: Rig["kind"], d: number, signs: Signs): number {
@@ -154,15 +154,15 @@ export const FIGURES: Figure[] = [
     guide: [
       {
         text: "The question: when the membrane is depolarized, how does its potassium conductance turn on? Hodgkin and Huxley clamped axon 17 at a series of depolarizations and separated the potassium current from the sodium current by replacing the sodium of the sea water with choline.",
-        rig: { steps: [25], q: "i", na: true, k: true },
+        rig: { steps: [26], q: "i", na: true, k: true },
       },
       {
-        text: "This is the raw record: one step of 25 mV. The sodium current comes first and inward; the potassium current follows, slower and outward. Their sum is what the amplifier sees.",
-        rig: { steps: [25], q: "i", na: true, k: true },
+        text: "One step of 26 mV, one of the paper's twelve. This is the model's current, as an axon in normal sea water would give it: the sodium current comes first and inward; the potassium current follows, slower and outward. Their sum is what the amplifier sees.",
+        rig: { steps: [26], q: "i", na: true, k: true },
       },
       {
         text: "Take the sodium away and divide the potassium current by its driving force, V − VK: what is left is the potassium conductance. Note how it starts: slowly, then faster, an S-shaped delay.",
-        rig: { steps: [25], q: "g", na: false, k: true },
+        rig: { steps: [26], q: "g", na: false, k: true },
       },
       {
         text: "Now the paper's twelve depolarizations, 6 to 109 mV. The larger the step, the faster and higher the conductance rises. The delay is why the model raises n to the fourth power: four independent particles that must all be in place.",

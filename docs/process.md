@@ -635,3 +635,20 @@ The g view now has what the I view has: a conductance axis that spans the
 stock spike and every pulse the protocol can show, so it holds still while the
 pulses step, and the earlier pulses' gNa and gK faded behind the current one.
 The screenshot check holds both, and checks that Step is off after the switch.
+
+## The 1952 review resumes: Fig. 3 at 26 mV (2026-12-08)
+
+Asked whether to take the open proposal (Fig. 3's walk on a 26 mV step, one
+of the paper's twelve, instead of 25, and "the model's current, as an axon in
+normal sea water would give it" instead of "the raw record") and to fix three
+display faults seen in the wide screenshots, the owner said "go ahead".
+
+Fig. 3's walk and the start rig now use 26 mV, and the tests behind the walk's
+sentences hold them at 26. The display: the steps field wraps, so the paper's
+twelve steps all show (the screenshot check fails if the field hides any); end
+labels on the 1952 screen are spread 15 px apart, not 12, for its larger
+glowing font (`labelGap` on Plot; the main app keeps 12); and they carry an
+outline in the screen's own black, so a label over a trace stays readable.
+
+On this branch `SHOW_1952` is true, for the owner to walk Figs. 3, 12 and 19
+on the dev site. It goes live only on the owner's go after that review.

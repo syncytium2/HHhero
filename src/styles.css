@@ -216,7 +216,7 @@ body:has(.retro) { background: #1a1b19; }
 .r-screen .tick, .r-screen .axis-label { fill: #5fae74; }
 .r-screen .zero { stroke: #3f7a50; opacity: 1; }
 .r-screen path { filter: drop-shadow(0 0 2px rgba(109, 255, 138, 0.55)); }
-.r-screen .series-label { filter: drop-shadow(0 0 2px rgba(109, 255, 138, 0.5)); }
+.r-screen .series-label { filter: drop-shadow(0 0 2px rgba(109, 255, 138, 0.5)); stroke: #070a07; stroke-width: 4px; }
 .r-card { background: linear-gradient(#2e2f2b, #272824); border-radius: 10px; padding: 10px 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 1px 3px rgba(0,0,0,0.5); }
 .r-card p { margin: 0; line-height: 1.45; }
 .r-card.solved { box-shadow: inset 0 0 0 2px var(--ph-green); }
@@ -229,7 +229,8 @@ body:has(.retro) { background: #1a1b19; }
 .r-rig { display: flex; flex-direction: column; gap: 8px; background: linear-gradient(#2e2f2b, #272824); border-radius: 10px; padding: 10px 12px; align-self: start; }
 .r-rig .slider { border-color: #3a3b35; }
 .r-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
-.r-field input { font: 14px ui-monospace, Menlo, Consolas, monospace; background: #0e0f0d; color: #ffb547; border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+.r-field textarea { resize: none; line-height: 1.45; }
+.r-field input, .r-field textarea { font: 14px ui-monospace, Menlo, Consolas, monospace; background: #0e0f0d; color: #ffb547; border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
 .r-draw { display: flex; gap: 6px; flex-wrap: wrap; }
 .r-draw > button { min-width: 44px; }
 .r-note { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; line-height: 1.4; }

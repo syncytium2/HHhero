@@ -42,8 +42,8 @@ describe("Fig. 3: the traced points", () => {
 
 describe("Fig. 3: what the guide says", () => {
   const md = modelAt(6.3);
-  it("at 25 mV the sodium current comes first and inward, the potassium current later and outward", () => {
-    const s = clampStep(md, 25, 11);
+  it("at 26 mV the sodium current comes first and inward, the potassium current later and outward", () => {
+    const s = clampStep(md, 26, 11);
     let iNaPk = 0, tNa = 0, iKmax = 0, tK = 0;
     for (let i = 0; i < s.t.length; i++) {
       if (s.iNa[i] < iNaPk) { iNaPk = s.iNa[i]; tNa = s.t[i]; }
@@ -54,7 +54,7 @@ describe("Fig. 3: what the guide says", () => {
     expect(tK).toBeGreaterThan(tNa * 3);
   });
   it("gK starts slowly, then faster (an S-shaped delay), and rises faster and higher the larger the step", () => {
-    const s = clampStep(md, 25, 11);
+    const s = clampStep(md, 26, 11);
     const at = (t: number) => s.gK[Math.round(t / 0.02)];
     // S-shaped: the first 0.1 ms rises at well under the steepest rate (about half), which comes after 0.5 ms
     const early = (at(0.1) - at(0)) / 0.1;

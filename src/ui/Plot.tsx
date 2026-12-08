@@ -51,6 +51,8 @@ interface Props {
   zoom?: { view: Range; onView: (v: Range) => void; minSpan: number; /** show the reset button here (one plot per axis) */ button?: boolean };
   /** leave out the x tick labels (a plot stacked above another with the same axis) */
   noXTicks?: boolean;
+  /** the least vertical gap between end labels, px: a larger font needs more */
+  labelGap?: number;
   ariaLabel: string;
 }
 
@@ -119,7 +121,7 @@ function yAt(s: Series, xv: number): number {
   return s.y[lo] + f * (s.y[hi] - s.y[lo]);
 }
 
-export function Plot({ height, series: raw, x: full, y, yInclude, xLabel, yLabel, cursor, onCursor, zeroLine, yLog, zoom, noXTicks, ariaLabel }: Props) {
+export function Plot({ height, series: raw, x: full, y, yInclude, xLabel, yLabel, cursor, onCursor, zeroLine, yLog, zoom, noXTicks, labelGap = 12, ariaLabel }: Props) {
   const [ref, width] = useWidth();
   const x: Range = zoom ? zoom.view : full;
   // on a log axis everything below works in log10 units; only the tick labels go back
@@ -357,7 +359,7 @@ export function Plot({ height, series: raw, x: full, y, yInclude, xLabel, yLabel
             while (i > 0 && (s.x[i] > x[1] || !Number.isFinite(s.y[i]))) i--;
             ends.push({ k, x: Math.min(sx(s.x[i]), M.l + pw) - 2, y: sy(s.y[i]) - 4 });
           });
-          const ys = spreadLabels(ends.map((e) => e.y), 12, M.t + 8, M.t + ph - 3);
+          const ys = spreadLabels(ends.map((e) => e.y), labelGap, M.t + 8, M.t + ph - 3);
           ends.forEach((e, j) => {
             const s = series[e.k];
             out.push(<text key={`l${e.k}`} x={e.x} y={ys[j]} className="series-label" textAnchor="end" style={{ fill: s.color }}>{s.label}</text>);

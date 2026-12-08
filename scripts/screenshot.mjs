@@ -596,13 +596,18 @@ await wide.waitForTimeout(150);
 const paperCircles = await wide.locator('svg[aria-label="conductance during the clamp steps"] circle').count();
 if (paperCircles < 100) problems.push(`1952: the last step of Fig. 3 shows ${paperCircles} of the paper's points`);
 await wide.screenshot({ path: `${out}/wide-1952-fig3.png` });
+// the paper's twelve steps all show in the steps field, none cut off
+{
+  const f = await wide.locator(".r-field textarea").evaluate((e) => ({ sh: e.scrollHeight, ch: e.clientHeight, v: e.value }));
+  if (f.sh > f.ch + 1) problems.push(`1952: the steps field hides some of "${f.v}" (${f.sh} > ${f.ch})`);
+}
 // Fig. 12 as a challenge, in modern signs: set the shocks and the temperature, and it says so
 await wide.getByRole("button", { name: /Fig\. 12/ }).click();
 await wide.getByRole("radio", { name: "Challenge" }).click();
 await wide.getByRole("radio", { name: "Modern" }).click();
 await wide.getByRole("radio", { name: "Shock" }).click();
-await wide.locator(".r-field input").fill("90, 15, 7, 6");
-await wide.locator(".r-field input").press("Enter");
+await wide.locator(".r-field textarea").fill("90, 15, 7, 6");
+await wide.locator(".r-field textarea").press("Enter");
 for (let i = 0; i < 3; i++) await wide.getByRole("button", { name: "decrease temperature" }).click();
 await wide.waitForTimeout(200);
 const verdict = (await wide.locator(".r-check").textContent()) ?? "";
