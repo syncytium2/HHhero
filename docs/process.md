@@ -603,3 +603,11 @@ rest lined up with the baseline current. Both axes fit the largest pulse that
 does not fire, and hold from pulse to pulse so the growth toward threshold
 shows; a spike runs off them. Im leaves out the capacitive current, because the
 total membrane current only mirrors the injected pulse.
+
+## Released (2026-12-08)
+
+The owner: "release the spike work, keep 1952 hidden". The spike opening, the
+fixed and ghosted currents, Focus by default and the inset went live as one
+release, fast-forwarded from `open-in-spike`; `SHOW_1952` stays false. The two
+questions left open on the dev site (should Step turn off when leaving Spike for
+V clamp; should the g view get the fixed axis and ghosts) are still open.
