@@ -262,14 +262,17 @@ function Main({ onRetro }: { onRetro: () => void }) {
     return () => clearTimeout(id);
   }, [playing, spikeK, nSteps]);
   const rung = ladder ? ladder.rungs[k] : null;
-  // The current axis holds still from pulse to pulse: it spans the stock spike and every sweep this protocol can show.
-  const currentY = useMemo((): Range => {
+  // The current and conductance axes hold still from pulse to pulse: each spans the stock spike and every sweep this protocol can show.
+  const { currentY, condY } = useMemo(() => {
     const sweeps = [...STOCK_SPIKE, ...runs, ...runsStock];
     if (ladder) for (const r of ladder.rungs) sweeps.push(r.run, iclampSweep(STOCK_MODEL, withPulse(ip, r.amp), 0, DT, 5));
-    let lo = 0, hi = 0;
-    for (const s of sweeps) for (const a of [s.iNa, s.iK]) for (let i = 0; i < a.length; i++) { if (a[i] < lo) lo = a[i]; if (a[i] > hi) hi = a[i]; }
-    const pad = 0.06 * (hi - lo);
-    return [(lo - pad) / 1000, (hi + pad) / 1000];
+    const span = (keys: ("iNa" | "iK" | "gNa" | "gK")[], scale: number): Range => {
+      let lo = 0, hi = 0;
+      for (const s of sweeps) for (const key of keys) { const a = s[key]; for (let i = 0; i < a.length; i++) { if (a[i] < lo) lo = a[i]; if (a[i] > hi) hi = a[i]; } }
+      const pad = 0.06 * (hi - lo);
+      return [(lo - pad) * scale, (hi + pad) * scale];
+    };
+    return { currentY: span(["iNa", "iK"], 1 / 1000), condY: span(["gNa", "gK"], 1) };
   }, [runs, runsStock, ladder, ip]);
   // the near-threshold inset: an add-on over the main plots, off until asked for, while stepping through the spike
   const [inset, setInset] = useState(false);
@@ -302,6 +305,12 @@ function Main({ onRetro }: { onRetro: () => void }) {
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   }, [stepping]);
+  // Leaving the spike for the clamp turns Step off (the owner, 2026-12-08): the clamp opens on its whole family.
+  // The tour's own press is not the reader's: it picks V clamp and back, and Step stays as it was.
+  const toTab = (t: "clamp" | "spike") => {
+    if (t === "clamp" && tab === "spike" && stepping && !touring) setStepping(false);
+    setTab(t);
+  };
   const toggleStepping = () => {
     if (!stepping) { setClampK(0); setSpikeK(0); setLadderP(p); }
     setStepping(!stepping);
@@ -635,6 +644,10 @@ function Main({ onRetro }: { onRetro: () => void }) {
       { x: r.t, y: mA(r.iNa), color: C.na, width: 1.2, opacity: 0.25 },
       { x: r.t, y: mA(r.iK), color: C.k, width: 1.2, dash: "5 4", opacity: 0.25 },
     ]);
+    const ghostG = earlier.flatMap((r): Series[] => [
+      { x: r.t, y: r.gNa, color: C.na, width: 1.2, opacity: 0.25 },
+      { x: r.t, y: r.gK, color: C.k, width: 1.2, dash: "5 4", opacity: 0.25 },
+    ]);
     const second: Series[] =
       spikeTrace === "i"
         ? [
@@ -648,6 +661,7 @@ function Main({ onRetro }: { onRetro: () => void }) {
           ? [
               { x: apStock.t, y: apStock.gNa, color: C.stock, width: 2.5 },
               { x: apStock.t, y: apStock.gK, color: C.stock, width: 2.5, dash: "5 4" },
+              ...ghostG,
               { x: ap.t, y: ap.gNa, color: C.na, label: "gNa", labelAt: "peak" },
               { x: ap.t, y: ap.gK, color: C.k, dash: "5 4", label: "gK", labelAt: "peak" },
             ]
@@ -677,7 +691,7 @@ function Main({ onRetro }: { onRetro: () => void }) {
           zoom={spikeZoom}
           {...spikeCursor}
           zeroLine
-          y={spikeTrace === "gates" ? [-0.04, 1.04] : spikeTrace === "i" ? currentY : undefined}
+          y={spikeTrace === "gates" ? [-0.04, 1.04] : spikeTrace === "i" ? currentY : condY}
           yInclude={[0]}
           xLabel="ms"
           yLabel={spikeTrace === "i" ? "mA/cm²" : spikeTrace === "g" ? "mS/cm²" : "gates"}
@@ -834,7 +848,7 @@ function Main({ onRetro }: { onRetro: () => void }) {
     controls = (
       <ProtocolEditor
         mode={v ? "v" : "i"}
-        onMode={(m) => { setTab(m === "v" ? "clamp" : "spike"); setSelEp(1); }}
+        onMode={(m) => { toTab(m === "v" ? "clamp" : "spike"); setSelEp(1); }}
         p={v ? vp : ip}
         setP={v ? setVp : setIp}
         presets={v ? V_PRESETS : I_PRESETS}
@@ -920,9 +934,9 @@ function Main({ onRetro }: { onRetro: () => void }) {
         <section className="card sim" aria-label="simulation">
           <div className="card-head">
             <span className="tabs">
-              <button className={tab === "clamp" ? "on" : ""} aria-label="Voltage clamp" onClick={() => setTab("clamp")}
+              <button className={tab === "clamp" ? "on" : ""} aria-label="Voltage clamp" onClick={() => toTab("clamp")}
                 {...tour("Voltage clamp", "Hold the membrane at a family of voltages and record the currents that flow.", { kind: "pick" })}>{wide ? "Voltage clamp" : "V clamp"}</button>
-              <button className={tab === "spike" ? "on" : ""} aria-label="Spike (action potential)" onClick={() => setTab("spike")}
+              <button className={tab === "spike" ? "on" : ""} aria-label="Spike (action potential)" onClick={() => toTab("spike")}
                 {...tour("Action potential", "Inject a brief pulse of current and let the cell fire.", { kind: "pick" })}>{wide ? "Action potential" : "Spike"}</button>
             </span>
             <button className={`step-btn${stepping ? " on" : ""}`} aria-pressed={stepping} aria-label="step through" onClick={toggleStepping}

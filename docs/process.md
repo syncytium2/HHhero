@@ -619,3 +619,19 @@ remember is not a control, so the estate's hook is vendored here:
 `tools/spelling/american_on_write.py`, wired in `.claude/settings.json` before
 every Write, Edit and Bash call. It refuses only a write that adds a British
 spelling; existing text, data files and quoted words keep theirs.
+
+## Step off on leaving the spike; g like I (2026-12-08)
+
+The owner answered the two questions left open: "yes step turns off on
+transition. yes g gets both".
+
+Leaving Spike for V clamp, from the header or from V clamp in the Protocol
+panel, now turns Step off, so the clamp opens on its whole family. This is a
+deliberate exception to one control, one effect, by the owner's choice. Going
+back to Spike does not turn Step on. The tour's own press of V clamp leaves
+Step alone, as its press of Focus is not the reader's choice.
+
+The g view now has what the I view has: a conductance axis that spans the
+stock spike and every pulse the protocol can show, so it holds still while the
+pulses step, and the earlier pulses' gNa and gK faded behind the current one.
+The screenshot check holds both, and checks that Step is off after the switch.

@@ -76,6 +76,19 @@ await phone.screenshot({ path: `${out}/phone-open.png` });
   if ((await main()) !== before) problems.push("phone: closing the inset left the main plots changed");
 }
 {
+  // the g view, like I: its axis holds still from pulse to pulse, and the earlier pulses are ghosts
+  await phone.getByRole("button", { name: "g", exact: true }).tap();
+  for (let i = 0; i < 8; i++) await phone.getByRole("button", { name: "previous step" }).tap();
+  await phone.waitForTimeout(100);
+  const gTicks = await currentTicks(phone), gPaths = await currentPaths(phone);
+  for (let i = 0; i < 8; i++) await phone.getByRole("button", { name: "next step" }).tap();
+  await phone.waitForTimeout(100);
+  if ((await currentTicks(phone)) !== gTicks) problems.push(`phone: the g axis moved between pulses (${gTicks} -> ${await currentTicks(phone)})`);
+  if ((await currentPaths(phone)) - gPaths < 16) problems.push(`phone: the earlier pulses' conductances are not ghosted (${gPaths} -> ${await currentPaths(phone)} traces)`);
+  await phone.screenshot({ path: `${out}/phone-spike-g.png` });
+  await phone.getByRole("button", { name: "I", exact: true }).tap();
+}
+{
   // the first touch hands the page over; reduced motion does not play
   const held = await open({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
   await held.waitForTimeout(700);
@@ -135,14 +148,15 @@ const small = await phone.evaluate(() =>
 );
 for (const s of small) problems.push(`phone: touch target too small: "${s.t}" ${s.w}×${s.h} (min ${s.min})`);
 
-// the rest of this walk starts from the clamp with Step and Focus off
-const toClamp = async (pg) => {
+// the rest of this walk starts from the clamp with Step and Focus off: leaving the spike turns Step off by itself
+const toClamp = async (pg, where) => {
+  if ((await pg.getByRole("button", { name: "step through" }).getAttribute("aria-pressed")) !== "true") problems.push(`${where}: the page did not open stepping`);
   await pg.getByRole("button", { name: "Voltage clamp" }).click();
-  await pg.getByRole("button", { name: "step through" }).click();
+  if ((await pg.getByRole("button", { name: "step through" }).getAttribute("aria-pressed")) !== "false") problems.push(`${where}: leaving the spike for the clamp left Step on`);
   await pg.getByRole("button", { name: "focus on the traces" }).click();
   await pg.waitForTimeout(120);
 };
-await toClamp(phone);
+await toClamp(phone, "phone");
 await phone.screenshot({ path: `${out}/phone-ab.png` });
 
 // the tour knows no features: every control on screen must carry a caption (tour() in App.tsx), or the tour misses it
@@ -355,6 +369,9 @@ await noSideways(phone, "phone builder");
 await phone.getByRole("button", { name: "remove epoch" }).tap();
 await phone.getByRole("radio", { name: "activation protocol", exact: true }).tap();
 await phone.getByRole("radio", { name: "I clamp" }).tap();
+// V clamp in the panel left the spike, so it turned Step off; this walk wants it back on
+if ((await phone.getByRole("button", { name: "step through" }).getAttribute("aria-pressed")) !== "false") problems.push("phone: V clamp in the panel left Step on");
+await phone.getByRole("button", { name: "step through" }).tap();
 // a slider changes the cell, not the pulses: the pulse stays put, and Re-center rebuilds them around the new threshold
 await phone.waitForTimeout(150);
 const pulseAmp = (t) => /: (\S+) µA\/cm²/.exec(t)?.[1];
@@ -469,7 +486,7 @@ for (const [w, h] of [[1440, 900], [1280, 800], [1366, 768]]) {
 }
 await wide.setViewportSize({ width: 1440, height: 900 });
 await wide.waitForTimeout(150);
-await toClamp(wide);
+await toClamp(wide, "wide");
 await wide.screenshot({ path: `${out}/wide-ab.png` });
 // the mouse: drag across the traces zooms to the dragged window; double-click resets; the wheel zooms
 const wSel = 'svg[aria-label="sodium current family"]';
